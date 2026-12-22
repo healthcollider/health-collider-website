@@ -203,7 +203,7 @@ fieldset.field .check + .check { margin-top: 8px; }
 .buy-unit { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
 .buy-act { flex: 1 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .buy-terms { font-size: 13.5px; line-height: 1.5; color: var(--muted); margin: 0; max-width: 68ch; }
-@media (max-width: 640px) { .buy { flex-direction: column; } }
+@media (max-width: 640px) { .buy { flex-direction: column; } .buy-act { flex-basis: auto; } }
 
 /* price line on the homepage service card */
 .card-price { margin: 4px 0 14px; font-size: 15px; color: var(--navy); }
@@ -273,3 +273,25 @@ fieldset.field .check + .check { margin-top: 8px; }
   border-left: 3px solid var(--steel); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 14.5px; line-height: 1.5; color: var(--navy); }
 .form-note strong { font-weight: 600; }
+
+/* ---------- Offer Check in the banner ----------
+   Navy panel beside the homepage headline, plus an accented nav link. Same
+   palette and type as everything else. */
+.hero-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 40px 56px; align-items: center; }
+.hero-offer { background: var(--navy); border-radius: var(--radius); padding: 32px 30px; }
+.hero-offer h2 { color: #fff; font-size: clamp(24px, 2.6vw, 30px); }
+.hero-offer p { color: #D7DFEA; font-size: 16px; margin-top: 14px; }
+.hero-offer .hero-offer-price { font-size: 14.5px; margin: 18px 0 22px; }
+.hero-offer-price strong { display: block; font-family: var(--data); font-weight: 700;
+  font-size: 28px; line-height: 1.2; letter-spacing: -0.03em; color: #fff; }
+@media (max-width: 860px) { .hero-split { grid-template-columns: 1fr; } }
+.nav-links a.nav-offer { color: var(--accent-strong); font-weight: 600; }
+
+/* checkout button before any section is picked */
+.btn.is-off { background: var(--soft); color: var(--steel); }
+.btn.is-off:hover { transform: none; box-shadow: none; color: var(--steel); }
+
+/* keep linked terms headings clear of the sticky header */
+.legal h2[id] { scroll-margin-top: 84px; }
+.buy + p { margin-top: 24px; }

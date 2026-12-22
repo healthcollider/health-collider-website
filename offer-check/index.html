@@ -34,6 +34,7 @@
     <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Health Collider</span></a>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span><span></span></button>
     <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a class="nav-offer" href="/offer-check/">Offer Check</a>
       <a href="/services/">Services</a>
       <a href="/about/">About</a>
       <a href="/clinicians/">Clinicians</a>
@@ -128,11 +129,13 @@
       <div class="buy">
         <div class="buy-price">
           <span class="buy-amount" id="running-total">&pound;0</span>
-          <span class="buy-unit" id="running-note">Select at least one section</span>
+          <span class="buy-unit" id="running-note" aria-live="polite">Select at least one section</span>
         </div>
         <div class="buy-act">
-          <a class="btn btn-primary" href="https://tally.so/r/rjN6zv" rel="noopener">Start your report</a>
+          <a class="btn btn-primary" id="checkout" href="https://tally.so/r/rjN6zv" rel="noopener">Start your report</a>
+          <p class="buy-terms" id="pay-note" hidden>Pay securely through Stripe, then tell us about your offer in a short form.</p>
           <p class="buy-terms">Back within 5 business days. If you go on to commission a Market Access Project within 90 days, your total is credited off it in full.</p>
+          <p class="buy-terms">Cancel within 48 hours of paying for a full refund, unless we have already started your report. <a href="/terms/#offer-check">Cancellation terms</a></p>
         </div>
       </div>
 
@@ -241,6 +244,22 @@
   var PRICE = 395;
   var EXTRA_LAYER_DISCOUNT = 0.9; // each extra section is 10% cheaper than the one before it
 
+  // Stripe Payment Links, keyed by how many sections are ticked. The price depends
+  // only on the count, so six links cover every combination. Each link must charge
+  // exactly the amount in its comment, and redirect to the Tally form after payment.
+  // While a link is blank, the button goes straight to the form and takes no payment.
+  var PAYMENT_LINKS = {
+    1: 'https://buy.stripe.com/8x26oI01C9uc5lb5HD87K00', // GBP 395
+    2: 'https://buy.stripe.com/3cI5kEeWwayg3d3b1X87K01', // GBP 751
+    3: 'https://buy.stripe.com/dRm4gA7u47m48xn8TP87K02', // GBP 1,070
+    4: 'https://buy.stripe.com/5kQ3cw15G6i05lb5HD87K03', // GBP 1,358
+    5: 'https://buy.stripe.com/14A28s5lW7m4bJz3zv87K04', // GBP 1,618
+    6: 'https://buy.stripe.com/bJe8wQ29KaygeVLgmh87K05'  // GBP 1,851
+  };
+  var checkoutEl = document.getElementById('checkout');
+  var payNoteEl = document.getElementById('pay-note');
+  var FORM_URL = checkoutEl.href;
+
   function update() {
     var checked = boxes.filter(function (b) { return b.checked; });
     var total = 0;
@@ -250,7 +269,16 @@
       layerPrice *= EXTRA_LAYER_DISCOUNT;
     }
     total = Math.round(total);
-    totalEl.textContent = '£' + total;
+    totalEl.textContent = '£' + total.toLocaleString('en-GB');
+
+    // client_reference_id puts the chosen sections on the Stripe payment record.
+    var link = PAYMENT_LINKS[checked.length];
+    var picked = checked.map(function (b) { return b.value; }).join('_');
+    checkoutEl.href = link ? link + '?client_reference_id=' + picked : FORM_URL;
+    checkoutEl.textContent = link ? 'Pay £' + total.toLocaleString('en-GB') + ' and start' : 'Start your report';
+    checkoutEl.classList.toggle('is-off', !checked.length);
+    checkoutEl.setAttribute('aria-disabled', checked.length ? 'false' : 'true');
+    payNoteEl.hidden = !link;
     noteEl.textContent = checked.length
       ? checked.length + (checked.length === 1 ? ' section selected' : ' sections selected, discount applied')
       : 'Select at least one section';
@@ -259,6 +287,12 @@
   }
 
   boxes.forEach(function (b) { b.addEventListener('change', update); });
+  checkoutEl.addEventListener('click', function (e) {
+    if (boxes.some(function (b) { return b.checked; })) return;
+    e.preventDefault();
+    boxes[0].focus(); // nothing picked yet: take them to the first section
+  });
+  window.addEventListener('pageshow', update); // boxes stay ticked on Back from Stripe
   update();
 })();
 </script>
